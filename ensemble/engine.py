@@ -72,10 +72,12 @@ class EnsembleEngine:
             self.weights = {s: 1.0 / n for s in self.strategy_names}
 
     def evaluate(self, signals: Dict[str, Optional[Signal]]) -> Optional[Tuple[Action, float, Dict]]:
-        buy_weight = 0.0
-        sell_weight = 0.0
         buy_voters = 0
         sell_voters = 0
+        buy_strength_sum = 0.0
+        sell_strength_sum = 0.0
+        buy_weighted = 0.0
+        sell_weighted = 0.0
         details = {}
 
         for strategy, signal in signals.items():
@@ -84,15 +86,17 @@ class EnsembleEngine:
                 details[strategy] = {"action": "HOLD", "weight": round(w, 3)}
                 continue
             if signal.action == Action.BUY:
-                buy_weight += w * signal.strength
                 buy_voters += 1
+                buy_strength_sum += signal.strength
+                buy_weighted += w * signal.strength
                 details[strategy] = {
                     "action": "BUY", "strength": round(signal.strength, 2),
                     "weight": round(w, 3), "contribution": round(w * signal.strength, 3),
                 }
             elif signal.action == Action.SELL:
-                sell_weight += w * signal.strength
                 sell_voters += 1
+                sell_strength_sum += signal.strength
+                sell_weighted += w * signal.strength
                 details[strategy] = {
                     "action": "SELL", "strength": round(signal.strength, 2),
                     "weight": round(w, 3), "contribution": round(w * signal.strength, 3),
@@ -100,13 +104,21 @@ class EnsembleEngine:
             else:
                 details[strategy] = {"action": "HOLD", "weight": round(w, 3)}
 
-        threshold = self.config.consensus_threshold
         min_voters = self.config.min_voters
+        n_strategies = len(signals)
 
-        if buy_weight >= threshold and buy_voters >= min_voters:
-            return (Action.BUY, buy_weight, details)
-        if sell_weight >= threshold and sell_voters >= min_voters:
-            return (Action.SELL, sell_weight, details)
+        # Primary criterion: enough strategies agree (voter count)
+        # Secondary: average strength used as confidence score for sizing
+        if buy_voters >= min_voters and buy_voters > sell_voters:
+            avg_strength = buy_strength_sum / buy_voters
+            confidence = avg_strength * (buy_voters / n_strategies)
+            return (Action.BUY, confidence, details)
+
+        if sell_voters >= min_voters and sell_voters > buy_voters:
+            avg_strength = sell_strength_sum / sell_voters
+            confidence = avg_strength * (sell_voters / n_strategies)
+            return (Action.SELL, confidence, details)
+
         return None
 
     def _compute_sharpe(self, strategy: str) -> float:

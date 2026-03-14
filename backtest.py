@@ -225,6 +225,14 @@ class Backtester:
 
         print("\n")
 
+        # ── Close all open positions at final prices ──
+        for sym in symbols:
+            if (sym in self.risk.positions and
+                    self.risk.positions[sym].qty > 0 and
+                    sym in self.prices):
+                self._do_sell(sym, "BACKTEST_END")
+                print(f"  Closed open {sym} position at backtest end")
+
         # ── Build results ──
         return self._build_results(sorted_timestamps)
 
