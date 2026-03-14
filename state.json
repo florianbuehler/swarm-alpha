@@ -1,0 +1,36 @@
+{
+  "tick": 9,
+  "risk": {
+    "capital": 5000,
+    "portfolio_value": 5000.0,
+    "exposure_pct": 0.0,
+    "realized_pnl": 0.0,
+    "total_return_pct": 0.0,
+    "total_fees": 0.0,
+    "trades": 0,
+    "win_rate": 0,
+    "max_drawdown_pct": 0.0,
+    "paused": false,
+    "positions": {}
+  },
+  "ensemble_weights": {
+    "trend_follow": 0.25,
+    "mean_revert": 0.25,
+    "breakout": 0.25,
+    "multi_tf": 0.25
+  },
+  "ensemble_sharpe": {
+    "trend_follow": 0.0,
+    "mean_revert": 0.0,
+    "breakout": 0.0,
+    "multi_tf": 0.0
+  },
+  "prices": {
+    "BTCUSDT": 70589.52,
+    "ETHUSDT": 2074.48
+  },
+  "capital": 5000,
+  "positions": {},
+  "saved_at": "2026-03-14T15:58:17Z",
+  "system": "SWARMv2"
+}
